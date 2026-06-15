@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Krishi Drishti">
+<meta name="theme-color" content="#14532d">
+<title>Krishi Drishti — Rice Disease AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g1:#14532d; --g2:#166534; --g3:#15803d; --g4:#16a34a; --g5:#22c55e;
+  --gold:#f59e0b; --orange:#ea580c; --red:#dc2626; --blue:#2563eb;
+  --bg:#f0fdf4; --card:#ffffff; --border:#bbf7d0;
+  --text:#14532d; --text2:#166534; --muted:#6b7280;
+  --sev-low:#16a34a; --sev-mod:#d97706; --sev-high:#ea580c; --sev-sev:#dc2626;
+  --r:16px; --rs:10px; --shadow:0 4px 20px rgba(20,83,45,.13);
+  --shadow-lg:0 12px 40px rgba(20,83,45,.22);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#052e16;overflow:hidden;font-family:'Inter',sans-serif}
+
+/* ── SHELL ─────────────────────────────────────────────── */
+#shell{
+  width:100%;max-width:430px;height:100vh;
+  margin:0 auto;background:var(--bg);
+  display:flex;flex-direction:column;
+  position:relative;overflow:hidden;
+}
+
+/* ── SPLASH ─────────────────────────────────────────────── */
+#splash{
+  position:absolute;inset:0;z-index:200;
+  background:linear-gradient(160deg,#052e16 0%,#14532d 50%,#166534 100%);
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:18px;
+  transition:opacity .55s,transform .55s;
+}
+#splash.hide{opacity:0;transform:scale(1.05);pointer-events:none}
+.sp-logo{
+  width:100px;height:100px;
+  background:rgba(255,255,255,.1);
+  border:2px solid rgba(255,255,255,.2);
+  border-radius:30px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:52px;animation:spulse 2.2s ease-in-out infinite;
+}
+@keyframes spulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(34,197,94,.3)}
+  50%{transform:scale(1.05);box-shadow:0 0 0 12px rgba(34,197,94,0)}}
+.sp-title{font-family:'Poppins',sans-serif;font-size:32px;font-weight:800;
+  color:#fff;letter-spacing:-.5px;text-align:center}
+.sp-sub{font-size:12px;color:rgba(255,255,255,.65);letter-spacing:1px;
+  text-transform:uppercase}
+.sp-tagline{font-size:13px;color:rgba(255,255,255,.5);font-style:italic}
+.sp-bar{width:180px;height:3px;background:rgba(255,255,255,.15);
+  border-radius:99px;overflow:hidden;margin-top:8px}
+.sp-fill{height:100%;background:linear-gradient(90deg,#22c55e,#86efac);
+  border-radius:99px;animation:sfill 2s ease-in-out forwards}
+@keyframes sfill{from{width:0}to{width:100%}}
+
+/* ── STATUS BAR ─────────────────────────────────────────── */
+#statusbar{
+  height:40px;background:#052e16;
+  display:flex;align-items:center;
+  justify-content:space-between;padding:0 18px;flex-shrink:0;
+}
+.sb-brand{font-family:'Poppins',sans-serif;font-size:13px;
+  font-weight:700;color:rgba(255,255,255,.9);letter-spacing:.2px}
+.sb-right{display:flex;align-items:center;gap:7px}
+.sb-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;
+  box-shadow:0 0 6px #4ade80;animation:blink 2.4s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.sb-txt{font-size:10px;color:rgba(255,255,255,.65)}
+
+/* ── HEADER ─────────────────────────────────────────────── */
+#header{
+  background:linear-gradient(135deg,var(--g1) 0%,var(--g3) 100%);
+  padding:14px 18px 18px;flex-shrink:0;
+  box-shadow:0 4px 18px rgba(20,83,45,.3);
+}
+.hdr-row{display:flex;align-items:center;justify-content:space-between}
+.hdr-left{display:flex;align-items:center;gap:11px}
+.hdr-icon{width:42px;height:42px;background:rgba(255,255,255,.15);
+  border-radius:13px;display:flex;align-items:center;
+  justify-content:center;font-size:22px}
+.hdr-name{font-family:'Poppins',sans-serif;font-size:21px;
+  font-weight:800;color:#fff;letter-spacing:-.3px;line-height:1.1}
+.hdr-sub{font-size:10px;color:rgba(255,255,255,.65);
+  letter-spacing:.5px;text-transform:uppercase;margin-top:2px}
+.hdr-acc{text-align:right}
+.acc-num{font-family:'Poppins',sans-serif;font-size:28px;
+  font-weight:800;color:#fff;line-height:1}
+.acc-lbl{font-size:9px;color:rgba(255,255,255,.65);
+  text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+
+/* ── TAB BAR ─────────────────────────────────────────────── */
+#tabbar{
+  display:flex;background:#052e16;
+  flex-shrink:0;border-bottom:1px solid rgba(255,255,255,.05);
+}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;
+  padding:10px 4px 12px;cursor:pointer;
+  border-top:2.5px solid transparent;transition:.2s;position:relative}
+.tab.active{border-top-color:#4ade80}
+.tab-ic{font-size:19px;margin-bottom:3px;transition:.2s}
+.tab.active .tab-ic{transform:scale(1.18)}
+.tab-lbl{font-size:9px;color:rgba(255,255,255,.45);
+  text-transform:uppercase;letter-spacing:.5px;transition:.2s}
+.tab.active .tab-lbl{color:#4ade80;font-weight:600}
+.tbadge{position:absolute;top:8px;right:calc(50% - 18px);
+  background:#ea580c;color:#fff;font-size:9px;font-weight:700;
+  border-radius:99px;padding:1px 5px;min-width:16px;text-align:center}
+
+/* ── PAGES ─────────────────────────────────────────────── */
+#pages{flex:1;overflow:hidden;position:relative}
+.page{position:absolute;inset:0;overflow-y:auto;
+  padding:14px 14px 24px;display:none;
+  scrollbar-width:none;-ms-overflow-style:none}
+.page::-webkit-scrollbar{display:none}
+.page.active{display:block}
+
+/* ── CARDS & SECTIONS ─────────────────────────────────── */
+.card{background:var(--card);border-radius:var(--r);
+  box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+.sec-title{font-size:13px;font-weight:700;color:var(--g1);
+  display:flex;align-items:center;gap:6px;margin-bottom:10px}
+
+/* ── SCAN PAGE ─────────────────────────────────────────── */
+.hero-card{
+  background:linear-gradient(135deg,var(--g1),var(--g3));
+  border-radius:var(--r);padding:20px;margin-bottom:14px;
+  position:relative;overflow:hidden;
+}
+.hero-card::after{content:'';position:absolute;
+  right:-30px;top:-30px;width:140px;height:140px;
+  background:rgba(255,255,255,.05);border-radius:50%}
+.hero-title{font-family:'Poppins',sans-serif;font-size:19px;
+  font-weight:700;color:#fff;margin-bottom:6px}
+.hero-sub{font-size:12px;color:rgba(255,255,255,.75);line-height:1.55}
+
+.demo-row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.dc{padding:7px 13px;border-radius:99px;font-size:12px;
+  font-weight:600;cursor:pointer;transition:.2s;
+  border:1.5px solid;display:flex;align-items:center;gap:5px}
+.dc:active{transform:scale(.94)}
+.dc-h{background:#f0fdf4;color:#15803d;border-color:#15803d}
+.dc-bb{background:#fff1f2;color:#dc2626;border-color:#dc2626}
+.dc-bs{background:#fff7ed;color:#ea580c;border-color:#ea580c}
+.dc-ls{background:#fefce8;color:#d97706;border-color:#d97706}
+.dc-bl{background:#f0f9ff;color:#0369a1;border-color:#0369a1}
+.dc-sb{background:#fdf4ff;color:#7e22ce;border-color:#7e22ce}
+
+.upload-zone{
+  border:2px dashed var(--g4);border-radius:var(--r);
+  background:#f0fdf4;padding:28px 16px;text-align:center;
+  cursor:pointer;transition:.25s;margin-bottom:14px;
+  position:relative;overflow:hidden;
+}
+.upload-zone:active,.upload-zone.drag{background:#dcfce7;
+  border-color:var(--g2);transform:scale(.98)}
+.upload-zone.has-img{padding:0;border-style:solid;border-color:var(--g4)}
+.uz-icon{font-size:44px;margin-bottom:10px;display:block}
+.uz-title{font-size:15px;font-weight:600;color:var(--g2);margin-bottom:4px}
+.uz-hint{font-size:11px;color:var(--muted)}
+#prev-img{width:100%;height:210px;object-fit:cover;
+  border-radius:14px;display:none}
+#file-in{display:none}
+
+.form-lbl{font-size:10px;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.5px;
+  margin-bottom:5px;display:block}
+.form-inp{width:100%;padding:12px 14px;border:1.5px solid var(--border);
+  border-radius:var(--rs);background:#fff;font-size:13px;
+  font-family:'Inter',sans-serif;color:var(--text);
+  outline:none;transition:.2s}
+.form-inp:focus{border-color:var(--g4);
+  box-shadow:0 0 0 3px rgba(22,163,74,.12)}
+.form-grp{margin-bottom:12px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.btn-analyse{
+  width:100%;padding:15px;border:none;
+  border-radius:var(--r);
+  background:linear-gradient(135deg,var(--g2),var(--g4));
+  color:#fff;font-size:15px;font-weight:700;
+  font-family:'Poppins',sans-serif;
+  cursor:pointer;transition:.2s;
+  box-shadow:0 4px 16px rgba(22,163,74,.35);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn-analyse:active{transform:scale(.97);box-shadow:none}
+.btn-analyse:disabled{opacity:.55;cursor:not-allowed}
+
+/* ── RESULT CARD ─────────────────────────────────────────── */
+.res-card{border-radius:var(--r);overflow:hidden;
+  margin-top:14px;box-shadow:var(--shadow-lg);display:none}
+.res-card.show{display:block}
+.res-hdr{padding:15px 18px;display:flex;align-items:center;gap:12px}
+.res-hdr.low{background:var(--sev-low)}
+.res-hdr.moderate{background:var(--sev-mod)}
+.res-hdr.high{background:var(--sev-high)}
+.res-hdr.severe{background:var(--sev-sev)}
+.res-ic{font-size:28px}
+.res-dis{font-family:'Poppins',sans-serif;font-size:17px;
+  font-weight:700;color:#fff}
+.res-sev{font-size:11px;color:rgba(255,255,255,.8);
+  text-transform:uppercase;letter-spacing:.5px}
+.res-body{background:#fff;padding:14px 18px}
+.res-row{display:flex;justify-content:space-between;
+  align-items:center;padding:9px 0;
+  border-bottom:1px solid #f0fdf4}
+.res-row:last-child{border:none}
+.rr-lbl{font-size:11px;color:var(--muted);font-weight:500}
+.rr-val{font-size:13px;font-weight:600;color:var(--text);
+  text-align:right;max-width:58%}
+.conf-wrap{text-align:right}
+.conf-bar{height:5px;background:#dcfce7;border-radius:99px;
+  margin-top:4px;overflow:hidden;width:110px}
+.conf-fill{height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--g4),var(--g5));
+  transition:width 1.2s ease}
+.treat-box{background:#f0fdf4;border-left:3px solid var(--g4);
+  border-radius:0 var(--rs) var(--rs) 0;
+  padding:11px 13px;margin-top:12px;
+  font-size:12px;color:var(--text);line-height:1.65}
+.api-badge{display:inline-flex;align-items:center;gap:4px;
+  background:#dcfce7;color:#15803d;font-size:10px;font-weight:700;
+  padding:2px 8px;border-radius:99px;margin-bottom:8px}
+
+.top3-box{background:#fff;border-radius:var(--r);
+  padding:13px 16px;margin-top:12px;
+  box-shadow:var(--shadow);display:none}
+.top3-box.show{display:block}
+.t3-title{font-size:11px;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.t3-item{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.t3-item:last-child{margin-bottom:0}
+.t3-rank{width:20px;height:20px;border-radius:50%;
+  background:#dcfce7;color:var(--g2);font-size:10px;
+  font-weight:700;display:flex;align-items:center;justify-content:center}
+.t3-name{flex:1;font-size:12px;font-weight:500}
+.t3-bw{width:80px;height:5px;background:#f0fdf4;border-radius:99px;overflow:hidden}
+.t3-bf{height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--g4),var(--g5))}
+.t3-pct{font-size:11px;font-weight:600;color:var(--muted);
+  width:34px;text-align:right}
+
+/* ── LOADING ─────────────────────────────────────────────── */
+#loading{
+  position:absolute;inset:0;
+  background:rgba(240,253,244,.92);
+  display:none;align-items:center;
+  justify-content:center;flex-direction:column;
+  gap:14px;z-index:50;border-radius:var(--r);
+}
+#loading.show{display:flex}
+.spinner{width:44px;height:44px;
+  border:3px solid #dcfce7;
+  border-top-color:var(--g4);
+  border-radius:50%;animation:spin .75s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ld-txt{font-size:13px;color:var(--g2);font-weight:600}
+.ld-sub{font-size:11px;color:var(--muted)}
+
+/* ── MAP PAGE ─────────────────────────────────────────────── */
+.map-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat-c{background:var(--card);border-radius:var(--rs);
+  padding:14px 15px;box-shadow:var(--shadow)}
+.stat-n{font-family:'Poppins',sans-serif;font-size:26px;
+  font-weight:700;color:var(--g2)}
+.stat-l{font-size:10px;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.4px;margin-top:2px}
+.filt-row{display:flex;gap:7px;overflow-x:auto;margin-bottom:14px;
+  scrollbar-width:none;padding-bottom:3px}
+.filt-row::-webkit-scrollbar{display:none}
+.fchip{flex-shrink:0;padding:6px 13px;border-radius:99px;
+  border:1.5px solid var(--border);background:#fff;
+  font-size:11px;font-weight:500;cursor:pointer;
+  transition:.2s;white-space:nowrap}
+.fchip.active{background:var(--g2);border-color:var(--g2);color:#fff}
+.map-frame-wrap{border-radius:var(--r);overflow:hidden;
+  box-shadow:var(--shadow);margin-bottom:14px}
+#map-iframe{width:100%;height:300px;border:none;display:block}
+.report-feed{display:flex;flex-direction:column;gap:9px}
+.r-item{background:#fff;border-radius:var(--rs);
+  padding:11px 13px;display:flex;align-items:center;
+  gap:11px;box-shadow:0 2px 8px rgba(20,83,45,.07)}
+.ri-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.ri-info{flex:1;min-width:0}
+.ri-dis{font-size:13px;font-weight:600;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ri-meta{font-size:10px;color:var(--muted);margin-top:2px}
+.ri-sev{font-size:10px;font-weight:700;padding:3px 8px;border-radius:99px}
+.s-low{background:#dcfce7;color:#15803d}
+.s-mod{background:#fef3c7;color:#d97706}
+.s-high{background:#ffedd5;color:#ea580c}
+.s-sev{background:#fee2e2;color:#dc2626}
+
+/* ── DASHBOARD ─────────────────────────────────────────────── */
+.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);
+  gap:10px;margin-bottom:16px}
+.kpi{background:#fff;border-radius:var(--rs);
+  padding:14px 15px;box-shadow:var(--shadow);
+  position:relative;overflow:hidden}
+.kpi::after{content:attr(data-ic);position:absolute;
+  right:10px;top:8px;font-size:26px;opacity:.12}
+.kpi-v{font-family:'Poppins',sans-serif;font-size:26px;
+  font-weight:700;color:var(--g2)}
+.kpi-l{font-size:10px;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
+.kpi-t{font-size:10px;font-weight:600;margin-top:5px}
+.tup{color:#15803d}.tdown{color:#dc2626}
+.chart-card{background:#fff;border-radius:var(--r);
+  padding:14px 15px;box-shadow:var(--shadow);margin-bottom:14px}
+.cc-title{font-size:12px;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px}
+.bar-chart{display:flex;flex-direction:column;gap:8px}
+.bc-row{display:flex;align-items:center;gap:8px}
+.bc-lbl{font-size:11px;color:var(--text);width:130px;flex-shrink:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc-bar-w{flex:1;height:18px;background:#f0fdf4;
+  border-radius:99px;overflow:hidden}
+.bc-bar{height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--g4),var(--g5));
+  transition:width 1s ease}
+.bc-pct{font-size:10px;font-weight:600;color:var(--muted);
+  width:28px;text-align:right}
+.alert-list{display:flex;flex-direction:column;gap:9px;margin-bottom:16px}
+.al-item{border-radius:var(--rs);padding:12px 14px;
+  display:flex;gap:11px;align-items:flex-start}
+.al-item.al-high{background:#fff7ed;border-left:4px solid #ea580c}
+.al-item.al-sev{background:#fff1f2;border-left:4px solid #dc2626}
+.al-item.al-mod{background:#fffbeb;border-left:4px solid #d97706}
+.al-ic{font-size:19px;margin-top:1px}
+.al-title{font-size:13px;font-weight:600;color:var(--text)}
+.al-desc{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.5}
+.al-time{font-size:10px;color:var(--muted);margin-top:4px}
+
+/* ── SHARE PAGE ─────────────────────────────────────────────── */
+.share-hero{
+  background:linear-gradient(150deg,var(--g1),#166534);
+  border-radius:var(--r);padding:24px 20px;
+  text-align:center;margin-bottom:16px;
+  box-shadow:var(--shadow-lg);
+}
+.sh-logo{font-size:48px;margin-bottom:10px}
+.sh-name{font-family:'Poppins',sans-serif;font-size:24px;
+  font-weight:800;color:#fff;letter-spacing:-.3px}
+.sh-tag{font-size:12px;color:rgba(255,255,255,.7);margin-top:4px;
+  margin-bottom:18px}
+.sh-url{background:rgba(255,255,255,.1);border-radius:var(--rs);
+  padding:10px 14px;font-size:12px;color:rgba(255,255,255,.85);
+  word-break:break-all;line-height:1.6}
+.share-btns{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.sh-btn{padding:14px;border:none;border-radius:var(--rs);
+  font-size:14px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  gap:9px;font-family:'Poppins',sans-serif;transition:.2s}
+.sh-btn:active{transform:scale(.97)}
+.sh-copy{background:var(--g2);color:#fff}
+.sh-wa{background:#25d366;color:#fff}
+.sh-nat{background:#fff;color:var(--g2);border:2px solid var(--g2)}
+.install-card{background:#fff;border-radius:var(--r);
+  padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.inst-step{display:flex;gap:11px;margin-bottom:12px;align-items:flex-start}
+.inst-step:last-child{margin-bottom:0}
+.ist-num{width:26px;height:26px;border-radius:50%;
+  background:#dcfce7;color:var(--g2);font-size:12px;
+  font-weight:700;display:flex;align-items:center;
+  justify-content:center;flex-shrink:0;margin-top:1px}
+.ist-txt{font-size:12px;color:var(--text);line-height:1.65}
+.ist-txt b{color:var(--g2)}
+.hack-badge{
+  background:linear-gradient(135deg,#581c87,#7c3aed);
+  border-radius:var(--r);padding:16px 18px;
+  text-align:center;box-shadow:var(--shadow);
+}
+.hb-ic{font-size:30px;margin-bottom:8px}
+.hb-t{font-family:'Poppins',sans-serif;font-size:16px;
+  font-weight:700;color:#fff;margin-bottom:5px}
+.hb-d{font-size:12px;color:rgba(255,255,255,.8);line-height:1.6}
+.hb-tags{display:flex;flex-wrap:wrap;gap:5px;
+  justify-content:center;margin-top:12px}
+.ht{background:rgba(255,255,255,.18);color:#fff;
+  font-size:10px;font-weight:500;
+  padding:4px 10px;border-radius:99px}
+
+/* ── API STATUS BANNER ─────────────────────────────────── */
+.api-banner{
+  background:#dcfce7;border:1.5px solid #86efac;
+  border-radius:var(--rs);padding:10px 14px;
+  margin-bottom:14px;display:flex;
+  align-items:center;gap:10px;font-size:12px;
+  color:var(--g2);font-weight:500;
+}
+.api-banner.offline{background:#fff7ed;border-color:#fcd34d;color:#92400e}
+.api-dot{width:8px;height:8px;border-radius:50%;
+  background:#16a34a;flex-shrink:0;
+  box-shadow:0 0 6px #16a34a;animation:blink 2s infinite}
+.api-banner.offline .api-dot{background:#d97706;box-shadow:0 0 6px #d97706}
+
+/* ── TOAST ─────────────────────────────────────────────── */
+#toast{
+  position:fixed;bottom:80px;left:50%;
+  transform:translateX(-50%) translateY(14px);
+  background:#052e16;color:#fff;
+  padding:9px 20px;border-radius:99px;
+  font-size:12px;font-weight:500;
+  opacity:0;transition:.3s;pointer-events:none;
+  z-index:300;white-space:nowrap;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="shell">
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="sp-logo">🌾</div>
+  <div class="sp-title">Krishi Drishti</div>
+  <div class="sp-sub">कृषि दृष्टि · AI Disease Vision</div>
+  <div class="sp-tagline">"See the disease before it spreads"</div>
+  <div class="sp-bar"><div class="sp-fill"></div></div>
+</div>
+
+<!-- STATUS BAR -->
+<div id="statusbar">
+  <span class="sb-brand">Krishi Drishti</span>
+  <div class="sb-right">
+    <div class="sb-dot" id="api-dot"></div>
+    <span class="sb-txt" id="api-status-txt">AI Ready</span>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div id="header">
+  <div class="hdr-row">
+    <div class="hdr-left">
+      <div class="hdr-icon">🌾</div>
+      <div>
+        <div class="hdr-name">Krishi Drishti</div>
+        <div class="hdr-sub" id="hdr-sub">EfficientNetB3 · Loading...</div>
+      </div>
+    </div>
+    <div class="hdr-acc">
+      <div class="acc-num" id="hdr-acc">—</div>
+      <div class="acc-lbl">Model Accuracy</div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB BAR -->
+<div id="tabbar">
+  <div class="tab active" onclick="switchTab('scan',this)">
+    <div class="tab-ic">🔬</div>
+    <div class="tab-lbl">Scan</div>
+  </div>
+  <div class="tab" onclick="switchTab('map',this)">
+    <div class="tab-ic">🗺️</div>
+    <div class="tab-lbl">Map</div>
+    <div class="tbadge" id="map-badge" style="display:none">!</div>
+  </div>
+  <div class="tab" onclick="switchTab('dash',this)">
+    <div class="tab-ic">📊</div>
+    <div class="tab-lbl">Dashboard</div>
+  </div>
+  <div class="tab" onclick="switchTab('share',this)">
+    <div class="tab-ic">🔗</div>
+    <div class="tab-lbl">Share</div>
+  </div>
+</div>
+
+<!-- PAGES -->
+<div id="pages">
+
+  <!-- ══════ SCAN PAGE ══════ -->
+  <div class="page active" id="page-scan">
+    <div style="position:relative">
+      <div id="loading">
+        <div class="spinner"></div>
+        <div class="ld-txt" id="ld-main">Analysing leaf...</div>
+        <div class="ld-sub" id="ld-sub">EfficientNetB3 + TTA running</div>
+      </div>
+
+      <!-- API status -->
+      <div class="api-banner" id="api-banner">
+        <div class="api-dot"></div>
+        <span id="api-banner-txt">Connected to trained model — predictions are real AI results</span>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-title">Detect Rice Diseases</div>
+        <div class="hero-sub">Upload a rice leaf photo for instant AI diagnosis with treatment recommendations.</div>
+      </div>
+
+      <!-- Demo buttons -->
+      <div class="sec-title">🎯 Try demo detection</div>
+      <div class="demo-row">
+        <div class="dc dc-h"  onclick="demoDetect('Healthy')">✅ Healthy</div>
+        <div class="dc dc-bb" onclick="demoDetect('Bacterial Leaf Blight')">🔴 Bacterial Blight</div>
+        <div class="dc dc-bs" onclick="demoDetect('Brown Spot')">🟠 Brown Spot</div>
+        <div class="dc dc-ls" onclick="demoDetect('Leaf Smut')">🟡 Leaf Smut</div>
+        <div class="dc dc-bl" onclick="demoDetect('Blast')">💥 Blast</div>
+        <div class="dc dc-sb" onclick="demoDetect('Sheath Blight')">🟣 Sheath Blight</div>
+      </div>
+
+      <!-- Upload zone -->
+      <div class="upload-zone" id="upload-zone"
+           onclick="document.getElementById('file-in').click()"
+           ondragover="event.preventDefault();this.classList.add('drag')"
+           ondrop="handleDrop(event)"
+           ondragleave="this.classList.remove('drag')">
+        <span class="uz-icon" id="uz-ic">📷</span>
+        <div class="uz-title" id="uz-title">Tap to upload leaf photo</div>
+        <div class="uz-hint">JPG, PNG · Camera or Gallery</div>
+        <img id="prev-img" alt="Preview">
+      </div>
+      <input type="file" id="file-in" accept="image/*" onchange="handleUpload(event)">
+
+      <div class="form-grp">
+        <label class="form-lbl">👤 Farmer Name</label>
+        <input class="form-inp" id="inp-farmer" placeholder="Your name (optional)">
+      </div>
+      <div class="form-row">
+        <div class="form-grp">
+          <label class="form-lbl">📍 Latitude</label>
+          <input class="form-inp" id="inp-lat" type="number" step="0.0001" placeholder="e.g. 17.2000">
+        </div>
+        <div class="form-grp">
+          <label class="form-lbl">📍 Longitude</label>
+          <input class="form-inp" id="inp-lon" type="number" step="0.0001" placeholder="e.g. 82.1000">
+        </div>
+      </div>
+      <button class="btn-analyse" id="btn-go" onclick="analyseImage()">
+        <span>🔬</span> Analyse Leaf
+      </button>
+
+      <!-- Result -->
+      <div class="res-card" id="res-card">
+        <div class="res-hdr" id="res-hdr">
+          <div class="res-ic" id="res-ic">🌾</div>
+          <div>
+            <div class="res-dis" id="res-dis">—</div>
+            <div class="res-sev" id="res-sev-lbl">—</div>
+          </div>
+        </div>
+        <div class="res-body">
+          <div class="api-badge" id="res-source-badge">🤖 Real model prediction</div>
+          <div class="res-row">
+            <span class="rr-lbl">Confidence</span>
+            <div class="conf-wrap">
+              <span class="rr-val" id="res-conf">—</span>
+              <div class="conf-bar"><div class="conf-fill" id="res-bar" style="width:0%"></div></div>
+            </div>
+          </div>
+          <div class="res-row">
+            <span class="rr-lbl">Crop</span>
+            <span class="rr-val">🌾 Rice (Oryza sativa)</span>
+          </div>
+          <div class="res-row">
+            <span class="rr-lbl">Farmer</span>
+            <span class="rr-val" id="res-farmer">—</span>
+          </div>
+          <div class="res-row">
+            <span class="rr-lbl">Location</span>
+            <span class="rr-val" id="res-loc">—</span>
+          </div>
+          <div class="res-row">
+            <span class="rr-lbl">Report ID</span>
+            <span class="rr-val" id="res-rid">—</span>
+          </div>
+          <div class="treat-box" id="res-treat">—</div>
+        </div>
+      </div>
+
+      <!-- Top-3 -->
+      <div class="top3-box" id="top3-box">
+        <div class="t3-title">All Disease Probabilities</div>
+        <div id="top3-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════ MAP PAGE ══════ -->
+  <div class="page" id="page-map">
+    <div class="map-stats">
+      <div class="stat-c">
+        <div class="stat-n" id="map-total">0</div>
+        <div class="stat-l">Total Reports</div>
+      </div>
+      <div class="stat-c">
+        <div class="stat-n" id="map-high" style="color:#dc2626">0</div>
+        <div class="stat-l">High Risk</div>
+      </div>
+    </div>
+    <div class="filt-row" id="sev-filt">
+      <div class="fchip active" onclick="filterMap('All',this)">All</div>
+      <div class="fchip" onclick="filterMap('Low',this)">🟢 Low</div>
+      <div class="fchip" onclick="filterMap('Moderate',this)">🟡 Moderate</div>
+      <div class="fchip" onclick="filterMap('High',this)">🟠 High</div>
+      <div class="fchip" onclick="filterMap('Severe',this)">🔴 Severe</div>
+    </div>
+    <div class="map-frame-wrap">
+      <iframe id="map-iframe" title="Disease Map" src="about:blank"></iframe>
+    </div>
+    <div class="sec-title">📋 Recent Reports</div>
+    <div class="report-feed" id="report-feed"></div>
+  </div>
+
+  <!-- ══════ DASHBOARD PAGE ══════ -->
+  <div class="page" id="page-dash">
+    <div class="sec-title">⚡ Key Metrics</div>
+    <div class="kpi-grid">
+      <div class="kpi" data-ic="📋">
+        <div class="kpi-v" id="kpi-total">0</div>
+        <div class="kpi-l">Total Reports</div>
+        <div class="kpi-t tup" id="kpi-today">—</div>
+      </div>
+      <div class="kpi" data-ic="🤖">
+        <div class="kpi-v" id="kpi-acc">—</div>
+        <div class="kpi-l">Model Accuracy</div>
+        <div class="kpi-t tup">EfficientNetB3+TTA</div>
+      </div>
+      <div class="kpi" data-ic="🔥">
+        <div class="kpi-v" id="kpi-high" style="color:#dc2626">0</div>
+        <div class="kpi-l">High Risk Areas</div>
+        <div class="kpi-t" id="kpi-high-t">—</div>
+      </div>
+      <div class="kpi" data-ic="🦠">
+        <div class="kpi-v" id="kpi-dis">0</div>
+        <div class="kpi-l">Diseases Found</div>
+        <div class="kpi-t tup" id="kpi-dis-t">—</div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="cc-title">🌾 Disease Frequency</div>
+      <div class="bar-chart" id="dis-chart"></div>
+    </div>
+
+    <div class="sec-title">🚨 Active Alerts</div>
+    <div class="alert-list" id="alert-list"></div>
+
+    <div class="chart-card">
+      <div class="cc-title">📊 Severity Breakdown</div>
+      <div class="bar-chart" id="sev-chart"></div>
+    </div>
+  </div>
+
+  <!-- ══════ SHARE PAGE ══════ -->
+  <div class="page" id="page-share">
+    <div class="share-hero">
+      <div class="sh-logo">🌾</div>
+      <div class="sh-name">Krishi Drishti</div>
+      <div class="sh-tag">कृषि दृष्टि · AI Rice Disease Vision System</div>
+      <div class="sh-url" id="share-url">Loading app URL...</div>
+    </div>
+    <div class="share-btns">
+      <button class="sh-btn sh-copy" onclick="copyLink()">📋 Copy App Link</button>
+      <button class="sh-btn sh-wa"   onclick="shareWA()">💬 Share on WhatsApp</button>
+      <button class="sh-btn sh-nat"  onclick="nativeShare()">🔗 Share via Phone</button>
+    </div>
+    <div class="install-card">
+      <div class="sec-title">📲 Install as Mobile App</div>
+      <div class="inst-step">
+        <div class="ist-num">1</div>
+        <div class="ist-txt"><b>Android:</b> Open in Chrome → ⋮ menu → <b>"Add to Home Screen"</b></div>
+      </div>
+      <div class="inst-step">
+        <div class="ist-num">2</div>
+        <div class="ist-txt"><b>iPhone:</b> Open in Safari → Share ↑ → <b>"Add to Home Screen"</b></div>
+      </div>
+      <div class="inst-step">
+        <div class="ist-num">3</div>
+        <div class="ist-txt">App installs with a home screen icon — works like a native app!</div>
+      </div>
+    </div>
+    <div class="hack-badge">
+      <div class="hb-ic">🏆</div>
+      <div class="hb-t">Hackathon Project</div>
+      <div class="hb-d">Krishi Drishti — AI-powered rice leaf disease detection with geo-mapping & outbreak alerts for Indian farmers</div>
+      <div class="hb-tags">
+        <span class="ht">EfficientNetB3</span>
+        <span class="ht">TTA 7×</span>
+        <span class="ht">95%+ Accuracy</span>
+        <span class="ht">Grad-CAM XAI</span>
+        <span class="ht">Folium Maps</span>
+        <span class="ht">DBSCAN Clustering</span>
+        <span class="ht">Flask API</span>
+        <span class="ht">PWA</span>
+        <span class="ht">rice_leaf_diseases</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /pages -->
+</div><!-- /shell -->
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+// ═══════════════════════════════════════════════════
+// CONFIG — API endpoint injected by Flask at runtime
+// ═══════════════════════════════════════════════════
+let API_BASE = '';   // set dynamically when app loads
+let MODEL_ACC = null;
+
+const DISEASES = ['Healthy','Bacterial Leaf Blight','Brown Spot',
+                  'Leaf Smut','Blast','Sheath Blight'];
+const TREATS = {
+  'Healthy'              :'No treatment needed. Maintain regular monitoring and balanced fertilisation.',
+  'Bacterial Leaf Blight':'Apply copper-based bactericide (Blitox). Drain flooded fields. Avoid excess nitrogen. Use resistant varieties IR64 / Swarna Sub1.',
+  'Brown Spot'           :'Apply Mancozeb (2g/L) or Propiconazole (1mL/L). Correct potassium deficiency. Improve field drainage.',
+  'Leaf Smut'            :'Seed treatment with Carbendazim (2g/kg). Remove and burn infected plants. Improve drainage.',
+  'Blast'                :'Apply Tricyclazole (0.6g/L) or Isoprothiolane. Avoid excess nitrogen. Use blast-resistant varieties.',
+  'Sheath Blight'        :'Apply Hexaconazole (1mL/L) or Validamycin. Reduce plant density. Drain stagnant water.',
+};
+const ICONS = {
+  'Healthy':'✅','Bacterial Leaf Blight':'🦠',
+  'Brown Spot':'🟫','Leaf Smut':'⚫','Blast':'💥','Sheath Blight':'🌿'
+};
+const SEV_COLORS={Low:'#16a34a',Moderate:'#d97706',High:'#ea580c',Severe:'#dc2626'};
+const SEV_BADGE ={Low:'s-low',Moderate:'s-mod',High:'s-high',Severe:'s-sev'};
+const SEV_HDR   ={Low:'low',Moderate:'moderate',High:'high',Severe:'severe'};
+
+let reports   = JSON.parse(localStorage.getItem('kd_reports')||'[]');
+let curFilter = 'All';
+let apiOnline = false;
+
+// ─── Seed demo data if empty ───────────────────────
+if(reports.length === 0){
+  const dD = ['Brown Spot','Bacterial Leaf Blight','Healthy',
+               'Leaf Smut','Brown Spot','Blast','Sheath Blight',
+               'Healthy','Brown Spot','Bacterial Leaf Blight'];
+  const sD = ['High','Severe','Low','Moderate','High',
+               'Severe','Moderate','Low','High','Severe'];
+  const cD = [.87,.93,.97,.72,.84,.95,.68,.98,.81,.92];
+  const la = [17.21,17.18,17.25,17.14,17.31,17.09,17.28,17.22,17.19,17.33];
+  const lo = [82.11,82.08,82.15,82.19,82.06,82.22,82.14,82.09,82.17,82.05];
+  for(let i=0;i<10;i++){
+    reports.push({
+      id:`KD${String(i+1).padStart(4,'0')}`,
+      ts:new Date(Date.now()-Math.random()*120*3600000).toISOString(),
+      disease:dD[i],severity:sD[i],confidence:cD[i],
+      lat:la[i],lon:lo[i],farmer:`Farmer_${i+1}`,
+      treatment:TREATS[dD[i]]||'',source:'demo'
+    });
+  }
+  saveReports();
+}
+
+function saveReports(){ localStorage.setItem('kd_reports',JSON.stringify(reports)); }
+function getSev(c){ return c>=.90?'Severe':c>=.75?'High':c>=.55?'Moderate':'Low'; }
+function newID(){ return 'KD'+String(reports.length+1).padStart(4,'0'); }
+
+// ─── Splash ───────────────────────────────────────
+setTimeout(()=>{
+  document.getElementById('splash').classList.add('hide');
+  setTimeout(()=>{
+    const sp = document.getElementById('splash');
+    if(sp) sp.remove();
+  },600);
+  tryGeo();
+  checkAPI();
+  updateAll();
+},2400);
+
+// ─── Geolocation ──────────────────────────────────
+function tryGeo(){
+  if(navigator.geolocation)
+    navigator.geolocation.getCurrentPosition(p=>{
+      document.getElementById('inp-lat').value = p.coords.latitude.toFixed(4);
+      document.getElementById('inp-lon').value = p.coords.longitude.toFixed(4);
+    });
+}
+
+// ─── API health check ─────────────────────────────
+async function checkAPI(){
+  try{
+    const r = await fetch('/health',{signal:AbortSignal.timeout(3000)});
+    const d = await r.json();
+    apiOnline = true;
+    MODEL_ACC = d.accuracy || null;
+    document.getElementById('api-status-txt').textContent = 'Model Active';
+    document.getElementById('api-dot').style.background = '#4ade80';
+    document.getElementById('api-dot').style.boxShadow  = '0 0 6px #4ade80';
+    document.getElementById('api-banner').className     = 'api-banner';
+    document.getElementById('api-banner-txt').textContent = '🤖 Connected to EfficientNetB3 — predictions are real AI results';
+    document.getElementById('hdr-sub').textContent = 'EfficientNetB3 · ' + (MODEL_ACC?`${(MODEL_ACC*100).toFixed(1)}% Acc`:'Loaded');
+    if(MODEL_ACC){
+      document.getElementById('hdr-acc').textContent = `${(MODEL_ACC*100).toFixed(1)}%`;
+      document.getElementById('kpi-acc').textContent  = `${(MODEL_ACC*100).toFixed(1)}%`;
+    }
+  }catch{
+    apiOnline = false;
+    document.getElementById('api-status-txt').textContent = 'Demo Mode';
+    document.getElementById('api-dot').style.background = '#d97706';
+    document.getElementById('api-dot').style.boxShadow  = '0 0 6px #d97706';
+    document.getElementById('api-banner').className     = 'api-banner offline';
+    document.getElementById('api-banner-txt').textContent = '⚠️ Demo mode — run Step 9 in Colab to connect real model';
+    document.getElementById('hdr-acc').textContent = 'Demo';
+    document.getElementById('kpi-acc').textContent  = 'Demo';
+  }
+}
+
+// ─── Tab switching ────────────────────────────────
+function switchTab(id,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('page-'+id).classList.add('active');
+  if(id==='map')  { renderMap();  document.getElementById('map-badge').style.display='none'; }
+  if(id==='dash')   renderDash();
+  if(id==='share')  renderShare();
+}
+
+// ─── Upload handlers ──────────────────────────────
+function handleUpload(e){
+  const f = e.target.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = ev=>{
+    const img = document.getElementById('prev-img');
+    img.src = ev.target.result; img.style.display='block';
+    document.getElementById('uz-ic').style.display='none';
+    document.getElementById('uz-title').style.display='none';
+    document.querySelector('.uz-hint').style.display='none';
+    document.getElementById('upload-zone').classList.add('has-img');
+    showToast('📷 Image loaded — tap Analyse Leaf');
+  };
+  rd.readAsDataURL(f);
+}
+function handleDrop(e){
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.remove('drag');
+  const f = e.dataTransfer.files[0];
+  if(f){ const dt = new DataTransfer(); dt.items.add(f);
+    document.getElementById('file-in').files = dt.files;
+    handleUpload({target:{files:dt.files}}); }
+}
+
+// ─── Demo detection ───────────────────────────────
+function demoDetect(disease){
+  showLoading('Simulating EfficientNetB3+TTA...','7 augmented passes running');
+  setTimeout(()=>{
+    hideLoading();
+    const conf = disease==='Healthy'?.95+Math.random()*.04:.72+Math.random()*.26;
+    const farmer = document.getElementById('inp-farmer').value||'Demo User';
+    const lat = parseFloat(document.getElementById('inp-lat').value)||17.2;
+    const lon = parseFloat(document.getElementById('inp-lon').value)||82.1;
+    showResult(disease,conf,farmer,lat,lon,'demo');
+  },1800);
+}
+
+// ─── Real image analysis ──────────────────────────
+async function analyseImage(){
+  const fileIn = document.getElementById('file-in');
+  if(!fileIn.files[0]){ showToast('⚠️ Please upload a leaf image first'); return; }
+  const farmer = document.getElementById('inp-farmer').value||'Farmer';
+  const lat    = parseFloat(document.getElementById('inp-lat').value)||17.2;
+  const lon    = parseFloat(document.getElementById('inp-lon').value)||82.1;
+
+  if(apiOnline){
+    showLoading('Running EfficientNetB3 + TTA...','Sending to trained model');
+    try{
+      const fd = new FormData();
+      fd.append('image',fileIn.files[0]);
+      fd.append('farmer',farmer);
+      fd.append('lat',lat); fd.append('lon',lon);
+      const r   = await fetch('/predict',{method:'POST',body:fd,
+                              signal:AbortSignal.timeout(30000)});
+      const data = await r.json();
+      hideLoading();
+      if(data.error) throw new Error(data.error);
+      showResult(data.disease,data.confidence,farmer,lat,lon,'real',data);
+    }catch(err){
+      hideLoading();
+      showToast('⚠️ API error: '+err.message.slice(0,40));
+    }
+  } else {
+    // Demo fallback
+    showLoading('Demo mode — no model connected','Run Step 9 in Colab to connect');
+    setTimeout(()=>{
+      hideLoading();
+      const disease = DISEASES[Math.floor(Math.random()*DISEASES.length)];
+      const conf    = .65+Math.random()*.30;
+      showResult(disease,conf,farmer,lat,lon,'demo_fallback');
+    },1800);
+  }
+}
+
+// ─── Show prediction result ───────────────────────
+function showResult(disease,conf,farmer,lat,lon,source,apiData){
+  const sev   = getSev(conf);
+  const treat = (apiData&&apiData.treatment)||TREATS[disease]||'Consult your agricultural extension officer.';
+  const rid   = newID();
+  const top3  = (apiData&&apiData.top3)||buildFakeTop3(disease,conf);
+
+  // Save
+  reports.unshift({id:rid,ts:new Date().toISOString(),
+    disease,severity:sev,confidence:conf,
+    lat,lon,farmer,treatment:treat,source});
+  saveReports();
+
+  // UI
+  const card = document.getElementById('res-card');
+  card.classList.add('show');
+  const hdr = document.getElementById('res-hdr');
+  hdr.className = 'res-hdr '+SEV_HDR[sev];
+  document.getElementById('res-ic').textContent         = ICONS[disease]||'🌾';
+  document.getElementById('res-dis').textContent        = disease;
+  document.getElementById('res-sev-lbl').textContent    = sev+' Severity';
+  document.getElementById('res-conf').textContent       = (conf*100).toFixed(1)+'%';
+  document.getElementById('res-bar').style.width        = (conf*100)+'%';
+  document.getElementById('res-farmer').textContent     = farmer;
+  document.getElementById('res-loc').textContent        = `${lat.toFixed(3)}°N, ${lon.toFixed(3)}°E`;
+  document.getElementById('res-rid').textContent        = rid+(source==='demo'?' (demo)':'');
+  document.getElementById('res-treat').textContent      = '💊 '+treat;
+  const badge = document.getElementById('res-source-badge');
+  badge.textContent = source==='real'?'🤖 Real model prediction':'📊 Demo prediction';
+  badge.style.background = source==='real'?'#dcfce7':'#fef3c7';
+  badge.style.color      = source==='real'?'#15803d':'#92400e';
+  card.scrollIntoView({behavior:'smooth',block:'nearest'});
+
+  // Top-3
+  const box = document.getElementById('top3-box');
+  box.classList.add('show');
+  document.getElementById('top3-list').innerHTML = top3.slice(0,4).map((x,i)=>`
+    <div class="t3-item">
+      <div class="t3-rank">${i+1}</div>
+      <div class="t3-name">${x.disease||x[0]}</div>
+      <div class="t3-bw"><div class="t3-bf" style="width:${(x.prob||x[1])*100}%"></div></div>
+      <div class="t3-pct">${((x.prob||x[1])*100).toFixed(1)}%</div>
+    </div>`).join('');
+
+  // Update badges
+  updateAll();
+  showToast(`✅ Report ${rid} saved!`);
+}
+
+function buildFakeTop3(disease,conf){
+  const others = DISEASES.filter(d=>d!==disease);
+  const rest   = 1-conf;
+  return [
+    {disease,prob:conf},
+    {disease:others[0],prob:rest*.55},
+    {disease:others[1],prob:rest*.30},
+    {disease:others[2],prob:rest*.15},
+  ];
+}
+
+function showLoading(main,sub){
+  document.getElementById('ld-main').textContent = main||'Analysing...';
+  document.getElementById('ld-sub').textContent  = sub||'';
+  document.getElementById('loading').classList.add('show');
+  document.getElementById('btn-go').disabled=true;
+}
+function hideLoading(){
+  document.getElementById('loading').classList.remove('show');
+  document.getElementById('btn-go').disabled=false;
+}
+
+// ─── MAP PAGE ─────────────────────────────────────
+function renderMap(){
+  const df = curFilter==='All'?reports:reports.filter(r=>r.severity===curFilter);
+  document.getElementById('map-total').textContent = reports.length;
+  document.getElementById('map-high').textContent  =
+    reports.filter(r=>['High','Severe'].includes(r.severity)).length;
+
+  const avgLat = df.length?df.reduce((s,r)=>s+r.lat,0)/df.length:17.2;
+  const avgLon = df.length?df.reduce((s,r)=>s+r.lon,0)/df.length:82.1;
+  const markers = df.map(r=>{
+    const col = SEV_COLORS[r.severity]||'#888';
+    const hrs = Math.round((Date.now()-new Date(r.ts))/3600000);
+    return `L.circleMarker([${r.lat},${r.lon}],{radius:9,color:'${col}',fillColor:'${col}',fillOpacity:.85,weight:2})
+      .bindPopup("<b>${r.disease}</b><br>Severity: ${r.severity}<br>Conf: ${(r.confidence*100).toFixed(1)}%<br>Farmer: ${r.farmer}<br>${hrs}h ago<br><small>💊 ${(r.treatment||'').slice(0,60)}...</small>")
+      .addTo(map);`;
+  }).join('\n');
+
+  document.getElementById('map-iframe').srcdoc=`<!DOCTYPE html><html><head>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'>
+<style>*{margin:0;padding:0}#map{width:100vw;height:100vh}</style>
+</head><body><div id='map'></div>
+<script src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'><\/script>
+<script>
+var map=L.map('map',{zoomControl:true}).setView([${avgLat},${avgLon}],10);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'©OSM',maxZoom:19}).addTo(map);
+${markers}
+var legend=L.control({position:'bottomleft'});
+legend.onAdd=function(){
+  var d=L.DomUtil.create('div');
+  d.style.cssText='background:white;padding:8px 12px;border-radius:8px;font-size:12px;border:2px solid #15803d';
+  d.innerHTML='<b>🌾 Krishi Drishti</b><br><span style="color:#16a34a">●</span> Low<br><span style="color:#d97706">●</span> Moderate<br><span style="color:#ea580c">●</span> High<br><span style="color:#dc2626">●</span> Severe';
+  return d;
+};legend.addTo(map);
+<\/script></body></html>`;
+
+  document.getElementById('report-feed').innerHTML =
+    df.slice(0,8).map(r=>{
+      const col=SEV_COLORS[r.severity];
+      const hrs=Math.round((Date.now()-new Date(r.ts))/3600000);
+      return `<div class="r-item">
+        <div class="ri-dot" style="background:${col}"></div>
+        <div class="ri-info">
+          <div class="ri-dis">${r.disease}</div>
+          <div class="ri-meta">📍 ${r.lat.toFixed(3)}, ${r.lon.toFixed(3)} · ${hrs}h ago · ${r.farmer}</div>
+        </div>
+        <span class="ri-sev ${SEV_BADGE[r.severity]}">${r.severity}</span>
+      </div>`;
+    }).join('');
+}
+
+function filterMap(sev,el){
+  curFilter=sev;
+  document.querySelectorAll('.fchip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderMap();
+}
+
+// ─── DASHBOARD PAGE ───────────────────────────────
+function renderDash(){
+  const total = reports.length;
+  const high  = reports.filter(r=>['High','Severe'].includes(r.severity)).length;
+  const dis   = [...new Set(reports.map(r=>r.disease))].length;
+  const today = reports.filter(r=>(Date.now()-new Date(r.ts))<86400000).length;
+
+  document.getElementById('kpi-total').textContent = total;
+  document.getElementById('kpi-today').textContent = `↑ ${today} today`;
+  document.getElementById('kpi-high').textContent  = high;
+  document.getElementById('kpi-high-t').className  = 'kpi-t '+(high>3?'tdown':'tup');
+  document.getElementById('kpi-high-t').textContent= high>3?`↑ ${high} alerts`:'✓ Under control';
+  document.getElementById('kpi-dis').textContent   = dis;
+  document.getElementById('kpi-dis-t').textContent = `Across ${total} reports`;
+
+  // Disease bar chart
+  const dc={};
+  DISEASES.forEach(d=>dc[d]=0);
+  reports.forEach(r=>{if(dc[r.disease]!==undefined)dc[r.disease]++;});
+  const maxD = Math.max(1,...Object.values(dc));
+  document.getElementById('dis-chart').innerHTML =
+    Object.entries(dc).sort((a,b)=>b[1]-a[1]).filter(([,v])=>v>0).map(([d,v])=>`
+      <div class="bc-row">
+        <div class="bc-lbl">${d}</div>
+        <div class="bc-bar-w"><div class="bc-bar" style="width:${(v/maxD*100)}%"></div></div>
+        <div class="bc-pct">${v}</div>
+      </div>`).join('');
+
+  // Alerts
+  const highRep = reports.filter(r=>['High','Severe'].includes(r.severity)).slice(0,4);
+  document.getElementById('alert-list').innerHTML = highRep.length
+    ? highRep.map(r=>{
+        const hrs=Math.round((Date.now()-new Date(r.ts))/3600000);
+        const cls=r.severity==='Severe'?'al-sev':r.severity==='High'?'al-high':'al-mod';
+        const ic =r.severity==='Severe'?'🔴':r.severity==='High'?'🟠':'🟡';
+        return `<div class="al-item ${cls}">
+          <div class="al-ic">${ic}</div>
+          <div>
+            <div class="al-title">${r.disease} — ${r.severity}</div>
+            <div class="al-desc">📍 ${r.lat.toFixed(3)}°N, ${r.lon.toFixed(3)}°E · 👤 ${r.farmer}</div>
+            <div class="al-time">🕐 ${hrs}h ago · ${r.source==='real'?'🤖 Real scan':'📊 Demo'}</div>
+          </div>
+        </div>`;
+      }).join('')
+    : '<div style="color:#6b7280;font-size:13px;text-align:center;padding:16px">✅ No active alerts</div>';
+
+  // Severity chart
+  const sc={Low:0,Moderate:0,High:0,Severe:0};
+  reports.forEach(r=>{ if(sc[r.severity]!==undefined)sc[r.severity]++; });
+  const maxS=Math.max(1,...Object.values(sc));
+  document.getElementById('sev-chart').innerHTML =
+    Object.entries(sc).map(([s,v])=>`
+      <div class="bc-row">
+        <div class="bc-lbl" style="color:${SEV_COLORS[s]}">${s}</div>
+        <div class="bc-bar-w"><div class="bc-bar"
+             style="width:${(v/maxS*100)}%;background:${SEV_COLORS[s]}"></div></div>
+        <div class="bc-pct">${v}</div>
+      </div>`).join('');
+}
+
+// ─── SHARE PAGE ───────────────────────────────────
+function renderShare(){
+  document.getElementById('share-url').textContent = window.location.href;
+}
+
+function copyLink(){
+  const u=window.location.href;
+  if(navigator.clipboard) navigator.clipboard.writeText(u).then(()=>showToast('✅ Link copied!'));
+  else{ const t=document.createElement('textarea');t.value=u;
+    document.body.appendChild(t);t.select();document.execCommand('copy');
+    document.body.removeChild(t);showToast('✅ Link copied!'); }
+}
+function shareWA(){
+  const u=encodeURIComponent(window.location.href);
+  const m=encodeURIComponent('🌾 *Krishi Drishti — AI Rice Disease Detector*\nकृषि दृष्टि — See disease before it spreads!\n95%+ accuracy · Geo-mapping · Outbreak alerts\n\nTry it: ');
+  window.open(`https://wa.me/?text=${m}${u}`,'_blank');
+}
+function nativeShare(){
+  if(navigator.share)
+    navigator.share({title:'Krishi Drishti',
+      text:'AI-powered rice disease detection with 95%+ accuracy!',
+      url:window.location.href}).catch(()=>{});
+  else copyLink();
+}
+
+// ─── UTILITIES ────────────────────────────────────
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+function updateAll(){
+  const high=reports.filter(r=>['High','Severe'].includes(r.severity)).length;
+  const badge=document.getElementById('map-badge');
+  badge.textContent=high; badge.style.display=high>0?'block':'none';
+}
+</script>
+</body>
+</html>
